@@ -54,3 +54,26 @@ const idProduto = () => {
 
     return `${letra1}${numero}${letra2}`
 }; 
+
+const idService = () => {
+    const alfabeto = "ABCDEFGHIJKLMNOPQRSTUVXWIZ"
+
+    const letra1 = alfabeto.charAt(Math.floor(Math.random() * alfabeto.length));
+    const letra2 = alfabeto.charAt(Math.floor(Math.random() * alfabeto.length));
+
+    const numero = Math.floor(100 + Math.random() * 9000);
+
+    return `${letra1}${numero}${letra2}`
+}; 
+
+const idAtualizacao = () => {
+    const alfabeto = "ABCDEFGHIJKLMNOPQRSTUVXWIZ"
+
+    const letra1 = alfabeto.charAt(Math.floor(Math.random() * alfabeto.length));
+    const letra2 = alfabeto.charAt(Math.floor(Math.random() * alfabeto.length));
+    const letra3 = alfabeto.charAt(Math.floor(Math.random() * alfabeto.length));
+
+    const numero = Math.floor(100 + Math.random() * 9000000000);
+
+    return `${letra1}${letra2}${letra3}${numero}`
+}; 

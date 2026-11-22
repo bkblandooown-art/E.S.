@@ -179,6 +179,10 @@
     color: #d34558;
 }
 
+.btn-remove-item i{
+    pointer-events: none;
+}
+
 /* Botões de Adicionar */
 
 .container-control-acesse{

@@ -13,15 +13,10 @@ const getPar = new URLSearchParams(getUrl);
 
 const OsIdUrl = getPar.get("id");
 
-console.log("id OS =", OsIdUrl);
-
 const carregaOSDb = loadOs();
 const baseOs = carregaOSDb.find(os => os.id === OsIdUrl)
 
 const OsStatus = () => {
-
-    console.log("Base de OS", baseOs);
-    console.log("Status da OS =", baseOs.status);
 
     const tituloOS = document.querySelector(".conteudo-titulo");
 
@@ -46,10 +41,8 @@ const listaVeiculos = dadosVeiculo.find(v => v.id === baseOs.veiculoCadastradoPl
 
 const dadosCliente = loadClient();
 const listaCliente = dadosCliente.find(v => v.id === baseOs.idUserCadastrado);
-console.log(listaCliente);
 
 const dadosProduto = loadProdutos();
-console.log(dadosProduto);
 
 const preencheDados = () => {
 
@@ -76,7 +69,6 @@ const preencheDados = () => {
 };
 
 let copiaDadosOS = carregaOSDb;
-
 let pecasDaOsAtual = [];
 
 const tablePeca = document.getElementById("tbodyPecas");
@@ -94,8 +86,8 @@ const addPeca = () => {
 
         if (inputDigitado.classList.contains("input-valor") || inputDigitado.classList.contains("input-qtd")) {
 
-            qtd = parseFloat(pecaQtd.value) || 0;
-            valor = parseFloat(pecaValor.value) || 0;
+            let qtd = parseFloat(pecaQtd.value) || 0;
+            let valor = parseFloat(pecaValor.value) || 0;
 
             const total = valor * qtd;
 
@@ -103,52 +95,19 @@ const addPeca = () => {
         };
     });
 
-    
-
     btnAddProd.addEventListener("click", () => {
 
         if (pecaName.value === "") return alert("Esse campo não pode estar vazio!");
 
-        const pecasDaOS = {
+        const listaPecasAtual = {
             id: idProduto(),
-            nomePeca: pecaName.value,
-            valorPeca: pecaValor.value,
-            qtdPeca: pecaQtd.value,
-            totalPeca: pecaTotal.value,
+            produto: pecaName.value,
+            valor: parseFloat(pecaValor.value) || 0,
+            qtd: pecaQtd.value,
+            total: parseFloat(pecaTotal.value) || 0
         };
 
-        pecasDaOsAtual.push(pecasDaOS);
-
-        console.log(pecasDaOsAtual);
-
-        renderizarTabelaDePecas()
-    });
-};
-
-
-
-const renderizarTabelaDePecas = () =>{
-
-    console.log("filter.",listaPecaNova)
-
-    listaPecaNova.forEach(pecas => {
-
-        const listaProd = document.createElement("tr");
-
-        listaProd.innerHTML = `
-         <th class="input-td nome"><input disabled form="AtualizacaoForm" name="nomePeca" type="text"
-         class="input-item input-nome" value="${pecas.nomePeca}"></th>
-         <th class="input-td unt"><input disabled form="AtualizacaoForm" name="valorPeca" type="number"
-         class="input-item input-valor" value="${pecas.valorPeca}" step="0.01"></th>
-         <th class="input-td qtd"><input disabled form="AtualizacaoForm" name="qtdPeca" type="number"
-         class="input-item input-qtd" value="${pecas.qtdPeca}"></th>
-         <th class="input-td preco-total"><input form="AtualizacaoForm" name="totalPeca" type="number" disabled readonly
-         class="input-item input-total" value="${pecas.totalPeca}"></th>
-         <th class="input-td btn-remove">
-         <button type="button" title="Remover" class="btn-remove-item remover-linha" data-id="${pecas.id}"><i class="bi bi-backspace-fill"></i></button>
-         </th>
-        `
-        tablePeca.appendChild(listaProd)
+        pecasDaOsAtual.push(listaPecasAtual)
 
         pecaName.value = "";
         pecaValor.value = "";
@@ -156,75 +115,137 @@ const renderizarTabelaDePecas = () =>{
         pecaTotal.value = "";
 
         pecaName.focus()
+
+        renderizarTabelaDePecas()
+    });
+};
+
+const tableListaPeca = document.getElementById("tbodyListaPecas");
+
+const renderizarTabelaDePecas = () =>{
+
+    tableListaPeca.innerHTML = ``;
+
+    pecasDaOsAtual.forEach(pecas => {
+
+        const listaProd = document.createElement("tr");
+
+        listaProd.innerHTML = `
+         <td class="input-td nome"><input disabled form="AtualizacaoForm" name="nomePeca" type="text"
+         class="input-item input-nome" value="${pecas.produto}"></td>
+         <td class="input-td unt"><input disabled form="AtualizacaoForm" name="valorPeca" type="number"
+         class="input-item input-valor" value="${pecas.valor}" step="0.01"></td>
+         <td class="input-td qtd"><input disabled form="AtualizacaoForm" name="qtdPeca" type="number"
+         class="input-item input-qtd" value="${pecas.qtd}"></td>
+         <td class="input-td preco-total"><input form="AtualizacaoForm" name="totalPeca" type="number" disabled readonly
+         class="input-item input-total" value="${pecas.total}"></td>
+         <td class="input-td btn-remove">
+         <button type="button" title="Remover" class="btn-remove-item remover-linha" data-id="${pecas.id}"><i class="bi bi-backspace-fill"></i></button>
+         </td>
+        `
+        tableListaPeca.appendChild(listaProd)
+
     });
 };
 
 const removePeca = () => {
 
-    tablePeca.addEventListener("click", (e) => {
+    tableListaPeca.addEventListener("click", (e) => {
 
-        if (e.target.classList.contains("btn-remove-item")) {
+        const RemoveBtnProd = e.target.closest(".remover-linha");
+
+        if (RemoveBtnProd) {
             
-            let idBtn = e.target.getAttribute("data-id")
+            let idBtn = RemoveBtnProd.getAttribute("data-id");
 
-            if (!idBtn) return
+            if (!idBtn) return;
 
-            let row = e.target.closest("tr")
+            const removeProduto = pecasDaOsAtual.filter(p => p.id !== idBtn); 
 
-            return row.remove()
+            pecasDaOsAtual = removeProduto;
+
+            renderizarTabelaDePecas();
+              
         };
     });
-}
+};
+
+// fim da adição e remoção de peças ---
 
 const descServico = document.querySelector(".input-desc-service");
 const valorServico = document.querySelector(".input-valor-service");
 const totalServico = document.querySelector(".input-total-service");
 
-const btnServico = document.getElementById("btnAddMo")
+const btnServicoAdd = document.getElementById("btnAddMo")
 
-const tableBodyServico = document.getElementById("tbodyMo");
+const tableBodyServico = document.getElementById("tbodyListaService");
+const tableBodyServicoInput = document.getElementById("tbodyMo");
 
-let service = [];
+let listaServiceOs = [];
 
 const addServico = () => {
 
-    tableBodyServico.addEventListener("input", () => {
-        
-       totalServico.value = valorServico.value;
-    
+    tableBodyServicoInput.addEventListener("input", (e) =>{
+        const inputService = e.target;
+
+        if(inputService.classList.contains("input-valor-service") || inputService.classList.contains("input-total-service")) {
+
+            let valor = parseFloat(valorServico.value) || 0;
+
+            let total = valor;
+
+            totalServico.value = total.toFixed(2);
+
+        }
     });
 
-    btnServico.addEventListener("click", () => {
+    btnServicoAdd.addEventListener("click", () => {
+        
+    if (descServico.value === "") return alert("Esse campo não pode estar vazio!");
 
-    service = {
-        nomeServiço: descServico.value,
-        valorServiço: valorServico.value,
-        totalServiço: totalServico.value,
+    const listaService = {
+        id: idService(),
+        servicos: descServico.value,
+        valor: parseFloat(valorServico.value) || 0,
+        total: parseFloat(totalServico.value) || 0
     };
 
-    if (descServico.value === "") return alert("Esse campo não pode estar vazio!");
-    
-    const listaService = document.createElement("tr")
-
-    listaService.innerHTML = `
-    <th class="input-td nome">
-    <input form="AtualizacaoForm" name="nomeServiço" type="text" class="input-item input-desc-service"
-    value="${service.nomeServiço}"></th>
-    <th class="input-td unt"><input form="AtualizacaoForm" type="number" name="valorServiço" class="input-item input-valor-service"
-    value="${service.valorServiço}" step="0.01"></th>
-    <th class="input-td preco-total"><input form="AtualizacaoForm"  name="totalServiço" type="number" disabled readonly
-    class="input-item input-total-service" value="${service.totalServiço}"></th>
-    <th class="input-td btn-remove-service"><button type="button" title="Remover"
-    class="btn-remove-item remover-linha-service" data-id="1"><span class="trash-alt"><i
-    class="bi bi-backspace-fill"></i></span></button></th>
-    `
-    tableBodyServico.appendChild(listaService);
+    listaServiceOs.push(listaService);
 
     descServico.value = "";
     valorServico.value = "";
     totalServico.value ="";
 
     descServico.focus()
+
+    renderListaService()
+
+    });
+
+};
+
+const renderListaService = () => {
+
+    tableBodyServico.innerHTML = ``;
+    
+    listaServiceOs.forEach(servicos => {
+
+    const tableService = document.createElement("tr")
+
+    tableService.innerHTML = `
+    <td class="input-td nome">
+    <input disabled form="AtualizacaoForm" name="nomeServiço" type="text" class="input-item input-desc-service"
+    value="${servicos.servicos}"></td>
+    <td class="input-td unt"><input disabled form="AtualizacaoForm" type="number" name="valorServiço" class="input-item input-valor-service"
+    value="${servicos.valor}" step="0.01"></td>
+    <td class="input-td preco-total"><input disabled form="AtualizacaoForm"  name="totalServiço" type="number" disabled readonly
+    class="input-item input-total-service" value="${servicos.total}"></td>
+    <td class="input-td btn-remove-service"><button type="button" title="Remover"
+    class="btn-remove-item remover-linha-service" data-id="${servicos.id}"><span class="trash-alt"><i
+    class="bi bi-backspace-fill"></i></span></button></td>
+    `
+    tableBodyServico.appendChild(tableService);
+
     })
 
 };
@@ -232,16 +253,19 @@ const addServico = () => {
 const removeServico = () => {
 
     tableBodyServico.addEventListener("click", (e) => {
+            const RemoveBtnService = e.target.closest(".remover-linha-service");
 
-        if (e.target.classList.contains("remover-linha-service")) {
+        if (RemoveBtnService) {
             
-            let idBtn = e.target.getAttribute("data-id")
+            let idBtn = RemoveBtnService.getAttribute("data-id")
 
             if (!idBtn) return
 
-            let row = e.target.closest("tr")
+            const removeServico = listaServiceOs.filter(p => p.id !== idBtn); 
 
-            return row.remove()
+            listaServiceOs = removeServico;
+
+            renderListaService();
         };
     });
 }
