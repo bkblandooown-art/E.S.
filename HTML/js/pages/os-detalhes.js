@@ -16,6 +16,8 @@ const OsIdUrl = getPar.get("id");
 const carregaOSDb = loadOs();
 const baseOs = carregaOSDb.find(os => os.id === OsIdUrl)
 
+
+
 const OsStatus = () => {
 
     const tituloOS = document.querySelector(".conteudo-titulo");
@@ -42,7 +44,8 @@ const listaVeiculos = dadosVeiculo.find(v => v.id === baseOs.veiculoCadastradoPl
 const dadosCliente = loadClient();
 const listaCliente = dadosCliente.find(v => v.id === baseOs.idUserCadastrado);
 
-const dadosProduto = loadProdutos();
+let copiaDadosOS = [];
+let pecasDaOsAtual = [];
 
 const preencheDados = () => {
 
@@ -68,8 +71,201 @@ const preencheDados = () => {
 
 };
 
-let copiaDadosOS = carregaOSDb;
-let pecasDaOsAtual = [];
+const listaAtualizacoes = loadAtualizacao();
+
+const formAtualizacao = document.getElementById("AtualizacaoForm");
+
+const titleAtualizacao = document.getElementById("titleAtualiza");
+const descAtualizacao = document.getElementById("descricaoProcedimento");
+
+const containerForm = document.querySelector(".Atualizacao-container");
+
+const removeFormAtualizacao = () => {
+    
+    if(baseOs.status === "Fechado" ) {
+        containerForm.remove();
+    };
+
+};
+
+const formAtuliza = () => {
+
+    if (!formAtualizacao) return
+
+formAtualizacao.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    const newUpdate = {
+        id: idAtualizacao(),
+        osIdAtual: baseOs.id,
+        titleUpdate: titleAtualizacao.value,
+        descricao: descAtualizacao.value,
+        data: dataDeCriacao(),
+        pecasAtualizadas: [...pecasDaOsAtual],
+        servicosAtual: [...listaServiceOs]
+    };
+
+    listaAtualizacoes.push(newUpdate);
+    
+    saveAtualizacao(listaAtualizacoes);
+
+    formAtualizacao.reset();
+
+    pecasDaOsAtual = [];
+    listaServiceOs = [];
+
+    renderListaService();
+    renderizarTabelaDePecas()
+
+    dadosOsInfo()
+
+});
+
+};
+
+const timelineInfo = document.getElementById("listaAtualizacoes");
+
+const dadosOsInfo = () => {
+
+    timelineInfo.innerHTML=``;
+
+    const infoOs = document.createElement("ul")
+
+    infoOs.classList.add("timeline-lista")
+    
+    infoOs.innerHTML = `
+    <li class="timeline-item item-timeline-criada">
+        <div class="timeline-icone">
+            <span class="icone-criacao-Timeline"><i class="bi bi-plus-circle-fill"></i></span>
+        </div>
+
+        <div class="timeline-conteudo">
+            <h4> Criado em: <span id="userName-OS"></span></h4>
+            <div class="timeline-meta">
+                <span class="timeline-data">${baseOs.dataCriacao}</span>
+            </div>
+            <div class="timeline-pecas">
+                <strong>Problema Relatado:</strong>
+                <ul class="itens_add" id="listaItens">
+                    <li>${baseOs.defeitoValor}</li>
+                </ul>
+            </div>
+        </div>
+    </li>
+    `;
+
+    timelineInfo.appendChild(infoOs);
+
+    itensAdd();
+
+    if (baseOs.status === "Fechado") {
+
+        const cardConcluido = document.createElement("li");
+
+        cardConcluido.classList.add("timeline-item-concluido", "timeline-item");
+
+        cardConcluido.innerHTML = `
+        <div class="timeline-icone">
+                    <span><i class="bi bi-check-circle-fill"></i></span>
+                </div>
+                <div class="timeline-conteudo">
+                    <h4 class="timeline-item-titulo">OS Concluída</h4>
+                    <div class="timeline-meta">
+                        <span class="timeline-mecanico">User: Admin Root </span>
+                        <span class="timeline-data">${dataDeCriacao()}</span>
+                    </div>
+                    <p class="timeline-descricao">${finalizaLista.descricaoFechamento}</p>
+                </div>
+        `;
+
+        timelineInfo.appendChild(cardConcluido)
+    };
+
+};
+
+const itensAdd = () => {
+
+    const checkAtualizacao = listaAtualizacoes.filter(up => up.osIdAtual === OsIdUrl)
+
+    checkAtualizacao.forEach(atualizacao => {
+
+        let pecasAtual = "";
+        let servicosAtual = "";
+
+        if (atualizacao.pecasAtualizadas.length > 0) {
+
+            const pecasAdcionadas =  atualizacao.pecasAtualizadas.map( pecas => `<li>Nome: ${pecas.produto} - QTD: ${pecas.qtd} - Valor: ${pecas.valor}</li>`).join("");
+            
+            pecasAtual = `
+                <div class="timeline-pecas">
+                        <strong>Peças Utilizadas:</strong>
+                        <ul class="itens_add">
+                            ${pecasAdcionadas}
+                        </ul>
+                    </div>
+            `;
+        } 
+        
+        if ( atualizacao.servicosAtual.length > 0) {
+
+            const servicosAdcionadas = atualizacao.servicosAtual.map( servico => `<li>Nome: ${servico.servicos} - Valor: ${servico.valor}</li>`).join("");
+            
+            servicosAtual = `
+                <div class="timeline-pecas">
+                        <strong>Servicos Realizados:</strong>
+                        <ul class="itens_add">
+                            ${servicosAdcionadas}
+                        </ul>
+                    </div>
+            `;
+
+        };
+
+        const addlixeira = baseOs.status === "Aberto" ? `
+        <button type="button" title="Remover" class="btn-remove-item remover-linha"><span
+                    class="trash-alt"><i class="bi bi-trash-fill"></i></span></button>
+        ` : "" ;
+
+        const pecasUpdate = document.createElement("ul");
+
+        pecasUpdate.classList.add("timeline-item");
+
+        pecasUpdate.innerHTML = `
+            <div class="timeline-icone">
+                    <span><i class="bi bi-gear-fill"></i></span> <!-- Pode ser um SVG ou Emoji -->
+            </div>
+
+            <!-- Conteúdo do item -->
+
+            <div class="timeline-conteudo">
+
+                <div class="container-title-trash">
+                    <h4 class="timeline-item-titulo">${atualizacao.titleUpdate}</h4>
+                    ${addlixeira}
+                </div>
+
+                <div class="timeline-meta">
+                    <!-- Pode colocar a foto/avatar do mecânico aqui -->
+                    <span class="timeline-mecanico">UserRoot</span>
+                    <span class="timeline-data">${atualizacao.data}</span>
+                </div>
+
+                    <p class="timeline-descricao">
+                        ${atualizacao.descricao}
+                    </p>
+
+                ${pecasAtual}
+
+                ${servicosAtual}
+        `;
+
+        timelineInfo.appendChild(pecasUpdate);
+
+    });
+
+    
+};
+
 
 const tablePeca = document.getElementById("tbodyPecas");
 
@@ -142,7 +338,8 @@ const renderizarTabelaDePecas = () =>{
          <td class="input-td btn-remove">
          <button type="button" title="Remover" class="btn-remove-item remover-linha" data-id="${pecas.id}"><i class="bi bi-backspace-fill"></i></button>
          </td>
-        `
+        `;
+
         tableListaPeca.appendChild(listaProd)
 
     });
@@ -270,23 +467,60 @@ const removeServico = () => {
     });
 }
 
+const modalFormFecha = document.getElementById("modalFecharOs");
+const btnfecharOs = document.getElementById("btnFecharOs");
 
-const formAtualizarOS = document.getElementById("AtualizacaoForm");
-
-formAtualizarOS.addEventListener("submit", (e) => {
-    e.preventDefault();
-
-    const dadosFormAtualizaOS = Object.fromEntries(new FormData(e.target));
-
-    console.log(dadosFormAtualizaOS)
-
-    const newProdutos = { id: idProdutos, dadosFormAtualizaOS: nomePeca, dadosFormAtualizaOS: valorPeca };
-
-    console.log(newProdutos);
-
-});
+const btnCloseModal = document.getElementById("btnCancelar");
+const formConcluirOS = document.getElementById("fecharOs")
 
 
+const finalizaOs = () => {    
+
+    btnfecharOs.addEventListener("click", () => {
+        modalFormFecha.showModal()
+    });
+
+    btnCloseModal.addEventListener("click", () =>{
+        modalFormFecha.close()
+    });
+
+    formConcluirOS.addEventListener("submit", (e) =>{
+        e.preventDefault()
+
+        const valueFormeFechaOs = Object.fromEntries(new FormData(e.target));
+        
+        let finalizaLista = {
+            ...valueFormeFechaOs,
+            data: dataDeCriacao()
+        };
+
+        let osAtual = carregaOSDb;
+
+        const atualizaOs = osAtual.map( fechar => {
+            
+            if (fechar.id === OsIdUrl) {
+                return {...fechar, status:"Fechado", ...finalizaLista}
+            };
+            return fechar
+
+        });
+
+        carregaOSDb.push(atualizaOs);
+
+        saveOs(atualizaOs)
+
+        dadosOsInfo()
+        OsStatus()
+
+        formConcluirOS.reset()
+        modalFormFecha.close()
+    });
+
+};
+
+finalizaOs();
+
+dadosOsInfo()
 addServico();
 removeServico();
 removePeca();
