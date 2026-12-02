@@ -43,20 +43,21 @@ const confgOS = () => {
        });
     });
     
-    let clienteAtivo = null;
+    let clienteAtivo 
 
     cpfCnpjClient.addEventListener("blur", (e) => {
 
         const checaCpf = carregaClient.find((cpf) => cpf.cpfCnpjValor === e.target.value);
 
-        console.log(checaCpf);
 
         if (checaCpf) {
 
             nomeClient.value = checaCpf.clientValor;
             nomeClient.readOnly = true;
+
             contatoClient.value = checaCpf.contatoValor;
             contatoClient.readOnly = true;
+
             clienteAtivo = checaCpf.id;
             console.log(clienteAtivo)
 
@@ -64,6 +65,8 @@ const confgOS = () => {
             nomeClient.readOnly = false;
             contatoClient.readOnly = false
         };
+
+
     });
 
     placaVeiculo.addEventListener("blur", (e) => {
@@ -74,23 +77,26 @@ const confgOS = () => {
 
         if (!placaDigitada) return;
 
-        if (clienteAtivo === "") {
+        const checaVeiculo = carregaVeiculo.find((v) => v.placaValor === placaDigitada);
+        
+        console.log(checaVeiculo);
+        console.log(clienteAtivo);
+
+        if ( clienteAtivo === "" || !clienteAtivo) {
             alert("Necessario preencher CPF/CNPJ");
             e.target.value = "";
             return;
         }
+       
 
-        const checaVeiculo = carregaVeiculo.find((v) => v.placaValor === placaDigitada);
-        
-        console.log(checaVeiculo);
-        console.log(clienteAtivo.id)
-
-        if (!checaVeiculo && checaVeiculo.idUserCadastrado !== clienteAtivo.id) {
+         if ( checaVeiculo && checaVeiculo.idUserCadastrado !== clienteAtivo){
+           
             alert("Essa placa está cadastrada para outro cliente");
             e.target.value = "";
+           
             return;
         }
-        if (checaVeiculo) {
+            else if (checaVeiculo) {
 
             marcaVeiculo.value = checaVeiculo.marcaValor;
             marcaVeiculo.readOnly = true;
@@ -99,12 +105,15 @@ const confgOS = () => {
             modelVeiculo.readOnly = true;
 
             return
+
+        } else {
+            marcaVeiculo.readOnly = false;
+            modelVeiculo.readOnly = false;
+            marcaVeiculo.value = "";
+            modelVeiculo.value = "";
         }
 
-        marcaVeiculo.readOnly = false;
-        modelVeiculo.readOnly = false;
-        marcaVeiculo.value = "";
-        modelVeiculo.value = "";
+        
     });
 
 

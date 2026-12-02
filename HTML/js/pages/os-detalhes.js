@@ -13,8 +13,8 @@ const getPar = new URLSearchParams(getUrl);
 
 const OsIdUrl = getPar.get("id");
 
-const carregaOSDb = loadOs();
-const baseOs = carregaOSDb.find(os => os.id === OsIdUrl)
+let carregaOSDb = loadOs();
+let baseOs = carregaOSDb.find(os => os.id === OsIdUrl);
 
 
 
@@ -80,13 +80,6 @@ const descAtualizacao = document.getElementById("descricaoProcedimento");
 
 const containerForm = document.querySelector(".Atualizacao-container");
 
-const removeFormAtualizacao = () => {
-    
-    if(baseOs.status === "Fechado" ) {
-        containerForm.remove();
-    };
-
-};
 
 const formAtuliza = () => {
 
@@ -172,15 +165,16 @@ const dadosOsInfo = () => {
                     <h4 class="timeline-item-titulo">OS Concluída</h4>
                     <div class="timeline-meta">
                         <span class="timeline-mecanico">User: Admin Root </span>
-                        <span class="timeline-data">${dataDeCriacao()}</span>
+                        <span class="timeline-data">${baseOs.dataFechamento}</span>
                     </div>
-                    <p class="timeline-descricao">${finalizaLista.descricaoFechamento}</p>
+                    <p class="timeline-descricao">${baseOs.descricaoFechamento}</p>
                 </div>
         `;
 
         timelineInfo.appendChild(cardConcluido)
     };
-
+    
+    
 };
 
 const itensAdd = () => {
@@ -257,6 +251,8 @@ const itensAdd = () => {
                 ${pecasAtual}
 
                 ${servicosAtual}
+
+            </div>    
         `;
 
         timelineInfo.appendChild(pecasUpdate);
@@ -467,6 +463,19 @@ const removeServico = () => {
     });
 }
 
+const containerF = document.getElementById("containeFechar")
+
+const removeFormAtualizacao = () => {
+    
+    if(baseOs.status === "Fechado" ) {
+        containerForm.remove();
+        containerF.remove();
+
+    };
+
+};
+
+
 const modalFormFecha = document.getElementById("modalFecharOs");
 const btnfecharOs = document.getElementById("btnFecharOs");
 
@@ -491,36 +500,41 @@ const finalizaOs = () => {
         
         let finalizaLista = {
             ...valueFormeFechaOs,
-            data: dataDeCriacao()
+            dataFechamento: dataDeCriacao()
         };
 
-        let osAtual = carregaOSDb;
-
-        const atualizaOs = osAtual.map( fechar => {
+        const atualizaOs = carregaOSDb.map( fechar => {
             
             if (fechar.id === OsIdUrl) {
                 return {...fechar, status:"Fechado", ...finalizaLista}
             };
+
             return fechar
 
         });
-
-        carregaOSDb.push(atualizaOs);
+        carregaOSDb = atualizaOs
+        baseOs = carregaOSDb.find(os => os.id === OsIdUrl)
 
         saveOs(atualizaOs)
 
         dadosOsInfo()
         OsStatus()
+        renderizarTabelaDePecas()
+        removeFormAtualizacao()
+
+        alert("OS fechada");
 
         formConcluirOS.reset()
         modalFormFecha.close()
+        window.location.reload();
     });
 
 };
 
 finalizaOs();
-
-dadosOsInfo()
+removeFormAtualizacao();
+formAtuliza();
+dadosOsInfo();
 addServico();
 removeServico();
 removePeca();
