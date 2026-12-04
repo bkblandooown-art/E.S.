@@ -71,7 +71,7 @@ const preencheDados = () => {
 
 };
 
-const listaAtualizacoes = loadAtualizacao();
+let listaAtualizacoes = loadAtualizacao();
 
 const formAtualizacao = document.getElementById("AtualizacaoForm");
 
@@ -119,6 +119,7 @@ formAtualizacao.addEventListener("submit", (e) => {
 const timelineInfo = document.getElementById("listaAtualizacoes");
 
 const dadosOsInfo = () => {
+
 
     timelineInfo.innerHTML=``;
 
@@ -216,7 +217,7 @@ const itensAdd = () => {
         };
 
         const addlixeira = baseOs.status === "Aberto" ? `
-        <button type="button" title="Remover" class="btn-remove-item remover-linha"><span
+        <button type="button" title="Remover" data-id="${atualizacao.id}" class="btn-remove-item remover-linha-update"><span
                     class="trash-alt"><i class="bi bi-trash-fill"></i></span></button>
         ` : "" ;
 
@@ -325,12 +326,16 @@ const renderizarTabelaDePecas = () =>{
         listaProd.innerHTML = `
          <td class="input-td nome"><input disabled form="AtualizacaoForm" name="nomePeca" type="text"
          class="input-item input-nome" value="${pecas.produto}"></td>
+
          <td class="input-td unt"><input disabled form="AtualizacaoForm" name="valorPeca" type="number"
          class="input-item input-valor" value="${pecas.valor}" step="0.01"></td>
+
          <td class="input-td qtd"><input disabled form="AtualizacaoForm" name="qtdPeca" type="number"
          class="input-item input-qtd" value="${pecas.qtd}"></td>
+
          <td class="input-td preco-total"><input form="AtualizacaoForm" name="totalPeca" type="number" disabled readonly
          class="input-item input-total" value="${pecas.total}"></td>
+
          <td class="input-td btn-remove">
          <button type="button" title="Remover" class="btn-remove-item remover-linha" data-id="${pecas.id}"><i class="bi bi-backspace-fill"></i></button>
          </td>
@@ -446,7 +451,8 @@ const renderListaService = () => {
 const removeServico = () => {
 
     tableBodyServico.addEventListener("click", (e) => {
-            const RemoveBtnService = e.target.closest(".remover-linha-service");
+            
+        const RemoveBtnService = e.target.closest(".remover-linha-service");
 
         if (RemoveBtnService) {
             
@@ -512,6 +518,7 @@ const finalizaOs = () => {
             return fechar
 
         });
+
         carregaOSDb = atualizaOs
         baseOs = carregaOSDb.find(os => os.id === OsIdUrl)
 
@@ -519,17 +526,45 @@ const finalizaOs = () => {
 
         dadosOsInfo()
         OsStatus()
-        renderizarTabelaDePecas()
         removeFormAtualizacao()
 
         alert("OS fechada");
 
         formConcluirOS.reset()
         modalFormFecha.close()
-        window.location.reload();
     });
 
 };
+
+
+let copiaUpdate = [];
+
+const delAtualiza = () => {
+
+    timelineInfo.addEventListener('click', (e) =>{
+          
+        const idBtnUpdate = e.target.closest(".remover-linha-update");
+        
+        if (!idBtnUpdate) return;
+
+        let idDtaLixeira = idBtnUpdate.getAttribute("data-id");
+
+        
+
+        const removeUpdate = listaAtualizacoes.filter( up => up.id !== idDtaLixeira );
+        
+        saveAtualizacao(removeUpdate);   
+
+        listaAtualizacoes = removeUpdate;
+        
+        dadosOsInfo()
+
+    })
+    
+    
+};
+
+delAtualiza();
 
 finalizaOs();
 removeFormAtualizacao();

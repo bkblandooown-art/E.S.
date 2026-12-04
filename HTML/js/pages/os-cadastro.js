@@ -49,7 +49,6 @@ const confgOS = () => {
 
         const checaCpf = carregaClient.find((cpf) => cpf.cpfCnpjValor === e.target.value);
 
-
         if (checaCpf) {
 
             nomeClient.value = checaCpf.clientValor;
@@ -62,8 +61,9 @@ const confgOS = () => {
             console.log(clienteAtivo)
 
         } else {
+            clienteAtivo = null;
             nomeClient.readOnly = false;
-            contatoClient.readOnly = false
+            contatoClient.readOnly = false;
         };
 
 
@@ -75,45 +75,31 @@ const confgOS = () => {
 
         const placaDigitada = e.target.value.trim();
 
-        if (!placaDigitada) return;
-
         const checaVeiculo = carregaVeiculo.find((v) => v.placaValor === placaDigitada);
         
         console.log(checaVeiculo);
         console.log(clienteAtivo);
 
-        if ( clienteAtivo === "" || !clienteAtivo) {
+        if (!cpfCnpjClient.value.trim()) {
             alert("Necessario preencher CPF/CNPJ");
             e.target.value = "";
             return;
         }
        
+        if (!placaDigitada) return;
 
-         if ( checaVeiculo && checaVeiculo.idUserCadastrado !== clienteAtivo){
+        if ( checaVeiculo && checaVeiculo.idUserCadastrado !== clienteAtivo){
            
             alert("Essa placa está cadastrada para outro cliente");
             e.target.value = "";
            
             return;
-        }
-            else if (checaVeiculo) {
-
-            marcaVeiculo.value = checaVeiculo.marcaValor;
-            marcaVeiculo.readOnly = true;
-
-            modelVeiculo.value = checaVeiculo.modelValor;
-            modelVeiculo.readOnly = true;
-
-            return
-
         } else {
             marcaVeiculo.readOnly = false;
             modelVeiculo.readOnly = false;
             marcaVeiculo.value = "";
             modelVeiculo.value = "";
         }
-
-        
     });
 
 
